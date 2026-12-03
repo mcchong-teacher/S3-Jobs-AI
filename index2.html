@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Mock Interview with Ms. Lee</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-danger: #ef4444;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --bubble-ai: #e0f2fe;
+      --bubble-user: #e2e8f0;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    /* 5-Step Progress Tracker */
+    .progress-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      background: #f1f5f9;
+      padding: 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--text-muted);
+      border-bottom: 1px solid #e2e8f0;
+      gap: 4px;
+    }
+
+    .step {
+      padding: 6px 2px;
+      border-radius: 6px;
+      background: #e2e8f0;
+      transition: all 0.3s;
+    }
+
+    .step.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .step.done {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    /* Avatar Stage */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 12px;
+      background: #f0f7ff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .avatar-wrapper {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.2);
+      border: 4px solid #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    svg.avatar {
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Eye Blink */
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+
+    .eye {
+      transform-origin: center;
+      animation: blink 4s infinite ease-in-out;
+    }
+
+    /* Mouth Animation */
+    .mouth-idle { display: block; }
+    .mouth-talking { display: none; transform-origin: center; }
+
+    .is-speaking .mouth-idle { display: none; }
+    .is-speaking .mouth-talking {
+      display: block;
+      animation: talkMouth 0.22s infinite alternate ease-in-out;
+    }
+
+    @keyframes talkMouth {
+      0% { transform: scaleY(0.4) scaleX(0.85); }
+      100% { transform: scaleY(1.3) scaleX(1.1); }
+    }
+
+    .avatar-caption {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speaking-indicator {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .is-speaking-indicator {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Start Screen Banner */
+    .start-screen-card {
+      background: #eff6ff;
+      border: 2px dashed #93c5fd;
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+      margin: 14px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .start-btn {
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 32px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+      transition: all 0.2s;
+    }
+
+    .start-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Chat Conversation */
+    .chat-container {
+      flex: 1;
+      min-height: 220px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bubble {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 0.95rem;
+      line-height: 1.45;
+    }
+
+    .bubble.ai {
+      background: var(--bubble-ai);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #bfdbfe;
+    }
+
+    .bubble.ai.feedback {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+      color: #065f46;
+      font-style: italic;
+    }
+
+    .bubble.user {
+      background: var(--bubble-user);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Input Controls */
+    .controls-wrapper {
+      padding: 14px 20px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .voice-row {
+      display: flex;
+      justify-content: center;
+    }
+
+    .mic-button {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 13px 26px;
+      font-size: 1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .mic-button:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .mic-button.recording {
+      background: var(--accent-danger);
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.5);
+      animation: recordGlow 1.2s infinite;
+    }
+
+    .mic-button:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    @keyframes recordGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .text-fallback-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .send-btn {
+      background: #475569;
+      color: white;
+      border: none;
+      padding: 0 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .send-btn:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .send-btn:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .scaffold-hint {
+      font-size: 0.82rem;
+      color: #475569;
+      background: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 8px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <header>
+    <h1>Job Mock Interview Practice</h1>
+    <span style="font-size: 0.85rem; opacity: 0.9;">Interviewer: Ms. Lee</span>
+  </header>
+
+  <!-- 5-Step Progress Bar -->
+  <div class="progress-bar">
+    <div class="step" id="step1">1. Name</div>
+    <div class="step" id="step2">2. Desired Job</div>
+    <div class="step" id="step3">3. Need To Do</div>
+    <div class="step" id="step4">4. Do Not Need</div>
+    <div class="step" id="step5">5. Good Fit</div>
+  </div>
+
+  <!-- Stage: Animated Avatar -->
+  <div class="stage">
+    <div class="avatar-wrapper" id="avatarBox">
+      <svg class="avatar" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="95" fill="#f8fafc" />
+        <path d="M 40 200 C 45 155, 75 140, 100 140 C 125 140, 155 155, 160 200 Z" fill="#2563eb" />
+        <polygon points="90,140 100,165 110,140" fill="#f8fafc" />
+        <rect x="88" y="120" width="24" height="25" fill="#fcd34d" rx="6" />
+        <ellipse cx="100" cy="95" rx="55" ry="60" fill="#fed7aa" />
+        <path d="M 45 95 C 45 45, 155 45, 155 95 C 155 60, 130 45, 100 45 C 70 45, 45 60, 45 95 Z" fill="#334155" />
+        <path d="M 45 95 C 50 70, 70 65, 95 65 C 125 65, 155 80, 155 95" fill="none" stroke="#334155" stroke-width="10" stroke-linecap="round" />
+        <path d="M 72 75 Q 85 70 95 76" stroke="#475569" stroke-width="3" stroke-linecap="round" fill="none" />
+        <path d="M 105 76 Q 115 70 128 75" stroke="#475569" stroke-width="3" stroke-linecap="round" fill="none" />
+        <g class="eye">
+          <ellipse cx="82" cy="88" rx="6" ry="8" fill="#1e293b" />
+          <circle cx="80" cy="85" r="2.5" fill="#ffffff" />
+        </g>
+        <g class="eye">
+          <ellipse cx="118" cy="88" rx="6" ry="8" fill="#1e293b" />
+          <circle cx="116" cy="85" r="2.5" fill="#ffffff" />
+        </g>
+        <path d="M 98 94 Q 100 102 104 102" stroke="#ea580c" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6" />
+        <ellipse cx="70" cy="104" rx="7" ry="4" fill="#fb7185" opacity="0.4" />
+        <ellipse cx="130" cy="104" rx="7" ry="4" fill="#fb7185" opacity="0.4" />
+        <path class="mouth-idle" d="M 88 116 Q 100 126 112 116" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round" fill="none" />
+        <ellipse class="mouth-talking" cx="100" cy="120" rx="11" ry="8" fill="#991b1b" stroke="#7f1d1d" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <div class="avatar-caption">
+      <div class="speaking-indicator" id="speakingIndicator"></div>
+      <span id="avatarStatus">Ms. Lee (Ready)</span>
+    </div>
+  </div>
+
+  <!-- Start Screen Callout -->
+  <div class="start-screen-card" id="startCard">
+    <h3>Ready for your interview practice?</h3>
+    <p style="font-size: 0.9rem; color: #475569;">
+      Ms. Lee will ask you 5 questions about your dream job. Click below when you are ready to begin!
+    </p>
+    <button class="start-btn" id="startInterviewBtn">🚀 Start the Interview</button>
+  </div>
+
+  <!-- Chat Log -->
+  <div class="chat-container" id="chatContainer"></div>
+
+  <!-- Interactive Controls (Hidden until started) -->
+  <div class="controls-wrapper" id="controlsArea" style="display: none;">
+    <div class="voice-row">
+      <button class="mic-button" id="micBtn">
+        <span id="micIcon">🎤</span>
+        <span id="micText">Click to Speak (Push-to-Talk)</span>
+      </button>
+    </div>
+
+    <div class="text-fallback-row">
+      <input type="text" class="text-input" id="textInput" placeholder="Or type your answer here..." />
+      <button class="send-btn" id="sendBtn">Send</button>
+    </div>
+
+    <div class="scaffold-hint" id="scaffoldHint">
+      Tip: Speak in complete sentences. Take your time!
+    </div>
+  </div>
+</div>
+
+<script>
+  // 5 Structured Questions and Customized Scaffolding
+  const interviewQuestions = [
+    {
+      step: 1,
+      title: "Name",
+      question: "Hello! Welcome to your interview. First, what is your name?",
+      starter: "Sentence starter: 'My name is...'"
+    },
+    {
+      step: 2,
+      title: "Job",
+      question: "It is very nice to meet you! Tell me, what job do you want to do?",
+      starter: "Sentence starter: 'I want to be a [teacher / doctor / engineer / artist] because...'"
+    },
+    {
+      step: 3,
+      title: "Duties",
+      question: "That is a wonderful career choice. What do you need to do for this job?",
+      starter: "Sentence starter: 'For this job, I need to [help people / design things / work in a team]...'"
+    },
+    {
+      step: 4,
+      title: "Non-Duties",
+      question: "Good explanation! Now, what do you NOT need to do for this job?",
+      starter: "Sentence starter: 'For this job, I do not need to [fix machines / do heavy lifting]...'"
+    },
+    {
+      step: 5,
+      title: "Fit",
+      question: "Understood! For our final question: Why are you a good fit for this job?",
+      starter: "Sentence starter: 'I am a good fit because I am [hardworking / patient / creative]...'"
+    }
+  ];
+
+  // App State
+  let currentStep = 0; // 0 = not started, 1..5 = questions, 6 = finished
+  let studentName = "";
+  let studentJob = "";
+  let isRecording = false;
+  let recognition = null;
+  let selectedVoice = null;
+
+  // DOM Elements
+  const startCard = document.getElementById("startCard");
+  const startInterviewBtn = document.getElementById("startInterviewBtn");
+  const controlsArea = document.getElementById("controlsArea");
+  const chatContainer = document.getElementById("chatContainer");
+  const avatarBox = document.getElementById("avatarBox");
+  const avatarStatus = document.getElementById("avatarStatus");
+  const speakingIndicator = document.getElementById("speakingIndicator");
+  const micBtn = document.getElementById("micBtn");
+  const micText = document.getElementById("micText");
+  const textInput = document.getElementById("textInput");
+  const sendBtn = document.getElementById("sendBtn");
+  const scaffoldHint = document.getElementById("scaffoldHint");
+
+  // Load Voice for Speech Synthesis
+  function loadVoices() {
+    const voices = window.speechSynthesis.getVoices();
+    const enVoices = voices.filter(v => v.lang.startsWith("en"));
+    selectedVoice = enVoices.find(v => v.name.includes("Female") || v.name.includes("Samantha") || v.name.includes("Jenny")) || enVoices[0] || voices[0];
+  }
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+  loadVoices();
+
+  // Speech Recognition Setup (Push-to-Talk)
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+      isRecording = true;
+      micBtn.classList.add("recording");
+      micText.textContent = "Listening... Click to Finish";
+    };
+
+    recognition.onresult = (e) => {
+      const transcript = e.results[0][0].transcript;
+      handleUserAnswer(transcript);
+    };
+
+    recognition.onerror = () => stopRecording();
+    recognition.onend = () => stopRecording();
+  } else {
+    micBtn.disabled = true;
+    micText.textContent = "Mic Not Supported (Please Type Below)";
+  }
+
+  function startRecording() {
+    if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
+    try { recognition.start(); } catch(e) {}
+  }
+
+  function stopRecording() {
+    isRecording = false;
+    micBtn.classList.remove("recording");
+    micText.textContent = "Click to Speak (Push-to-Talk)";
+    try { recognition.stop(); } catch(e) {}
+  }
+
+  micBtn.addEventListener("click", () => {
+    if (!recognition) return;
+    if (!isRecording) startRecording();
+    else stopRecording();
+  });
+
+  sendBtn.addEventListener("click", () => {
+    const text = textInput.value.trim();
+    if (text) {
+      handleUserAnswer(text);
+      textInput.value = "";
+    }
+  });
+
+  textInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendBtn.click();
+  });
+
+  // Start the Interview Button Handler
+  startInterviewBtn.addEventListener("click", () => {
+    startCard.style.display = "none";
+    controlsArea.style.display = "flex";
+    currentStep = 1;
+    updateProgressUI();
+    askCurrentQuestion();
+  });
+
+  // Avatar Speech Function with Mouth Movement Sync
+  function speakAvatar(text, callback) {
+    if (!('speechSynthesis' in window)) {
+      addMessage(text, 'ai');
+      if (callback) callback();
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+    addMessage(text, 'ai');
+
+    const utterance = new SpeechSynthesisUtterance(text);
+    if (selectedVoice) utterance.voice = selectedVoice;
+    utterance.rate = 0.92; // Slightly slower, encouraging pacing for ESL students
+    utterance.pitch = 1.05;
+
+    utterance.onstart = () => {
+      avatarBox.classList.add("is-speaking");
+      speakingIndicator.classList.add("is-speaking-indicator");
+      avatarStatus.textContent = "Ms. Lee is speaking...";
+      micBtn.disabled = true;
+      sendBtn.disabled = true;
+    };
+
+    utterance.onend = () => {
+      avatarBox.classList.remove("is-speaking");
+      speakingIndicator.classList.remove("is-speaking-indicator");
+      avatarStatus.textContent = "Ms. Lee (Listening)";
+      micBtn.disabled = false;
+      sendBtn.disabled = false;
+      if (callback) callback();
+    };
+
+    utterance.onerror = () => {
+      avatarBox.classList.remove("is-speaking");
+      speakingIndicator.classList.remove("is-speaking-indicator");
+      avatarStatus.textContent = "Ms. Lee";
+      micBtn.disabled = false;
+      sendBtn.disabled = false;
+      if (callback) callback();
+    };
+
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function addMessage(text, type) {
+    const bubble = document.createElement("div");
+    bubble.className = `bubble ${type}`;
+    bubble.textContent = text;
+    chatContainer.appendChild(bubble);
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+  }
+
+  function updateProgressUI() {
+    for (let i = 1; i <= 5; i++) {
+      const stepEl = document.getElementById(`step${i}`);
+      stepEl.classList.remove("active", "done");
+      if (i < currentStep) stepEl.classList.add("done");
+      else if (i === currentStep) stepEl.classList.add("active");
+    }
+  }
+
+  function askCurrentQuestion() {
+    const qData = interviewQuestions[currentStep - 1];
+    scaffoldHint.textContent = qData.starter;
+    speakAvatar(qData.question);
+  }
+
+  // Handle Student Responses & Provide Feedback Loops
+  function handleUserAnswer(userText) {
+    addMessage(userText, 'user');
+
+    // Scaffolding check for empty or stuck responses
+    const lower = userText.toLowerCase().trim();
+    if (lower.length < 2 || lower === "idk" || lower.includes("don't know") || lower.includes("dont know")) {
+      const hint = interviewQuestions[currentStep - 1].starter;
+      speakAvatar(`Take your time! Here is a helpful hint: ${hint}`);
+      return;
+    }
+
+    // Step-by-Step Feedback Loop
+    if (currentStep === 1) {
+      studentName = userText.replace(/my name is/i, '').replace(/i am/i, '').trim();
+      currentStep = 2;
+      updateProgressUI();
+      speakAvatar(`Pleased to meet you, ${studentName}!`, () => {
+        setTimeout(askCurrentQuestion, 600);
+      });
+    } 
+    else if (currentStep === 2) {
+      studentJob = userText;
+      currentStep = 3;
+      updateProgressUI();
+      speakAvatar("That is an ambitious and exciting goal! Let's talk about the responsibilities.", () => {
+        setTimeout(askCurrentQuestion, 600);
+      });
+    } 
+    else if (currentStep === 3) {
+      currentStep = 4;
+      updateProgressUI();
+      speakAvatar("Great points. You clearly understand the hard work required for this job.", () => {
+        setTimeout(askCurrentQuestion, 600);
+      });
+    } 
+    else if (currentStep === 4) {
+      currentStep = 5;
+      updateProgressUI();
+      speakAvatar("Well observed! Knowing what a job does NOT involve is very smart.", () => {
+        setTimeout(askCurrentQuestion, 600);
+      });
+    } 
+    else if (currentStep === 5) {
+      currentStep = 6;
+      updateProgressUI();
+      document.getElementById("step5").classList.add("done");
+      scaffoldHint.textContent = "Interview Completed! 🎉";
+      micBtn.disabled = true;
+      sendBtn.disabled = true;
+      micText.textContent = "Interview Complete";
+
+      speakAvatar(`Thank you so much, ${studentName}! You spoke with great confidence today and gave thoughtful answers about why you would succeed in your dream career. Excellent work!`);
+    }
+  }
+</script>
+</body>
+</html>
